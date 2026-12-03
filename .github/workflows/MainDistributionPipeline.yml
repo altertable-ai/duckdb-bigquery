@@ -75,7 +75,7 @@ jobs:
         secrets: inherit
         with:
             extension_name: bigquery
-            duckdb_version: bdc0c46c96029a090ec95bf93c2aa590d7e0387d
+            duckdb_version: 550062bbdecfe524f994666d64dab3d46130d6c9
             ci_tools_version: v2.0-cyanoptera
             exclude_archs: "wasm_mvp;wasm_eh;wasm_threads;windows_amd64_mingw"
             opt_in_archs: "linux_amd64_musl;linux_arm64_musl;osx_amd64"
@@ -97,7 +97,7 @@ jobs:
         secrets: inherit
         with:
             extension_name: bigquery
-            duckdb_version: bdc0c46c96029a090ec95bf93c2aa590d7e0387d
+            duckdb_version: 550062bbdecfe524f994666d64dab3d46130d6c9
             ci_tools_version: v2.0-cyanoptera
             exclude_archs: "wasm_mvp;wasm_eh;wasm_threads;windows_amd64_mingw"
             opt_in_archs: "osx_amd64"
@@ -116,7 +116,7 @@ jobs:
         secrets: inherit
         with:
             extension_name: bigquery
-            duckdb_version: bdc0c46c96029a090ec95bf93c2aa590d7e0387d
+            duckdb_version: 550062bbdecfe524f994666d64dab3d46130d6c9
             ci_tools_version: v2.0-cyanoptera
             exclude_archs: "wasm_mvp;wasm_eh;wasm_threads;windows_amd64_mingw"
             opt_in_archs: "osx_amd64"
