@@ -112,7 +112,7 @@ static duckdb::unique_ptr<FunctionData> BigQueryExecuteBind(ClientContext &conte
         }
 
         result->config = bigquery_catalog.config;
-        result->bq_client = transaction.GetBigqueryClient();
+        result->bq_client = transaction.GetFunctionClient(context);
     } else {
         // Use the provided project_id of the gcp project
         result->config = BigqueryConfig(dbname_or_project_id) //

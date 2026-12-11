@@ -341,7 +341,7 @@ static unique_ptr<FunctionData> BigQueryExtractBind(ClientContext &context,
         }
 
         bind_data->config = bigquery_catalog.config;
-        bind_data->bq_client = transaction.GetBigqueryClient();
+        bind_data->bq_client = transaction.GetFunctionClient(context);
     } else {
         bind_data->config = BigqueryConfig(dbname_or_project_id)
                                 .SetBillingProjectId(params.billing_project)

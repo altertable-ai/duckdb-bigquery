@@ -31,8 +31,15 @@ static unique_ptr<Catalog> BigqueryAttach(optional_ptr<StorageExtensionInfo> sto
 
     BigqueryOptions options;
     options.access_mode = attach_options.access_mode;
-    auto catalog = duckdb::make_uniq<BigqueryCatalog>(db, info.path, options);
     auto secret_option = attach_options.options.find("secret");
+    auto managed_option = attach_options.options.find("managed_catalog");
+    if (managed_option != attach_options.options.end()) {
+        options.managed_catalog = managed_option->second.GetValue<bool>();
+        if (options.managed_catalog && secret_option == attach_options.options.end()) {
+            throw BinderException("MANAGED_CATALOG requires an explicit BigQuery SECRET");
+        }
+    }
+    auto catalog = duckdb::make_uniq<BigqueryCatalog>(db, info.path, options);
     if (secret_option != attach_options.options.end()) {
         auto secret_name = secret_option->second.ToString();
         if (secret_name.empty()) {

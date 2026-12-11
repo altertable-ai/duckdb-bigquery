@@ -8,7 +8,7 @@ namespace bigquery {
 
 
 struct BigqueryOptions {
-    // access mode
+    bool managed_catalog = false;
     AccessMode access_mode = AccessMode::READ_WRITE;
 };
 

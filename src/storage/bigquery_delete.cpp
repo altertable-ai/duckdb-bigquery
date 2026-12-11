@@ -40,7 +40,7 @@ SourceResultType BigqueryDelete::GetDataInternal(ExecutionContext &context,
     }
 
     auto &transaction = BigqueryTransaction::Get(context.client, table.catalog);
-    auto bq_client = transaction.GetBigqueryClient();
+    auto bq_client = transaction.GetCatalogClient();
     gstate.deleted_count = bq_client->ExecuteDmlQuery(query, BigqueryDmlStatementType::DML_DELETE);
     gstate.finished = true;
 

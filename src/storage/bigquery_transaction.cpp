@@ -17,13 +17,22 @@ BigqueryTransaction::BigqueryTransaction(BigqueryCatalog &bigquery_catalog,
     : Transaction(manager, context),      //
       bigquery_catalog(bigquery_catalog), //
       access_mode(bigquery_catalog.options.access_mode) {
-    client = make_shared_ptr<BigqueryClient>(context, bigquery_catalog.config);
+    client =
+        make_shared_ptr<BigqueryClient>(context, bigquery_catalog.config, bigquery_catalog.options.managed_catalog);
 }
 
 BigqueryTransaction::~BigqueryTransaction() {
 }
 
-shared_ptr<BigqueryClient> BigqueryTransaction::GetBigqueryClient() {
+shared_ptr<BigqueryClient> BigqueryTransaction::GetCatalogClient() {
+    return client;
+}
+
+shared_ptr<BigqueryClient> BigqueryTransaction::GetFunctionClient(ClientContext &context) {
+    // Table functions accept arbitrary queries and destinations, even when called with a catalog name.
+    if (bigquery_catalog.options.managed_catalog) {
+        return make_shared_ptr<BigqueryClient>(context, bigquery_catalog.config);
+    }
     return client;
 }
 

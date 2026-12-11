@@ -407,8 +407,8 @@ public:
     }
 };
 
-BigqueryClient::BigqueryClient(ClientContext &context, const BigqueryConfig &config)
-    : config(config), context(&context) {
+BigqueryClient::BigqueryClient(ClientContext &context, const BigqueryConfig &config, bool managed_catalog)
+    : config(config), managed_catalog(managed_catalog), context(&context) {
     CheckExternalAccess();
     if (config.project_id.empty()) {
         throw std::runtime_error("BigqueryClient::BigqueryClient: project_id is empty");
@@ -416,7 +416,7 @@ BigqueryClient::BigqueryClient(ClientContext &context, const BigqueryConfig &con
 }
 
 void BigqueryClient::CheckExternalAccess() const {
-    if (!Settings::Get<EnableExternalAccessSetting>(*context)) {
+    if (!managed_catalog && !Settings::Get<EnableExternalAccessSetting>(*context)) {
         throw PermissionException("BigQuery external access is disabled through configuration");
     }
 }

@@ -24,7 +24,7 @@ optional_ptr<CatalogEntry> BigqueryCatalogSet::CreateEntry(BigqueryTransaction &
 void BigqueryCatalogSet::DropEntry(ClientContext &context, DropInfo &info) {
     BigqueryTransaction::CheckReadWrite(context, catalog, "drop entries");
     auto &transaction = BigqueryTransaction::Get(context, catalog);
-    auto bqclient = transaction.GetBigqueryClient();
+    auto bqclient = transaction.GetCatalogClient();
 
     if (info.type == CatalogType::SCHEMA_ENTRY) {
         bqclient->DropDataset(info);
