@@ -63,10 +63,9 @@ void ValidateRequiredAuthorizedUserField(const string &param, bool is_set, const
 }
 
 [[noreturn]] void RejectExternalAccountCredentials() {
-    throw InvalidInputException(
-        "External account credentials (Workload Identity Federation) are not allowed. "
-        "Use 'access_token', 'service_account_path', 'service_account_json', or "
-        "'refresh_token' + 'client_id' + 'client_secret'");
+    throw InvalidInputException("External account credentials (Workload Identity Federation) are not allowed. "
+                                "Use 'access_token', 'service_account_path', 'service_account_json', or "
+                                "'refresh_token' + 'client_id' + 'client_secret'");
 }
 
 void ValidateAuthorizedUserCredentialsJson(const string &value) {
@@ -237,7 +236,8 @@ void ValidateCredentialInput(const string &param, const string &value) {
     }
 
     if (is_path) {
-        throw InvalidInputException("The '" + param + "' parameter points to a file with invalid service account JSON.");
+        throw InvalidInputException("The '" + param +
+                                    "' parameter points to a file with invalid service account JSON.");
     }
     throw InvalidInputException("The '" + param +
                                 "' parameter must be valid JSON content for service account credentials.");

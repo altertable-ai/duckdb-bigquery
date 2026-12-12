@@ -207,7 +207,10 @@ class LocalBigQuery(LocalService):
                         "cacheHit": False,
                     }
                     if not payload.get("dryRun"):
-                        response["rows"] = [{"f": [{"v": "42"}]}]
+                        row = ["42"]
+                        if ".INFORMATION_SCHEMA.COLUMNS" in payload["query"]:
+                            row = [DATASET, "target", "answer", "INT64", "YES", None, "1"]
+                        response["rows"] = [{"f": [{"v": value} for value in row]}]
                     self.respond(response)
                 elif path.endswith("/jobs"):
                     job = owner.job(payload.get("configuration", {}).get("query", {}).get("query"))
@@ -311,12 +314,14 @@ class LocalBigQuery(LocalService):
             )
         return f"CREATE TEMPORARY SECRET guard_secret (TYPE bigquery, SCOPE 'bq://{PROJECT}', {credentials});"
 
-    def attach_sql(self, read_only=False):
+    def attach_sql(self, read_only=False, retain_catalog_access=False):
         dsn = (
             f"project={PROJECT} dataset={DATASET} api_endpoint={self.endpoint} "
             f"grpc_endpoint=127.0.0.1:{self.grpc_port}"
         )
         mode = ", READ_ONLY" if read_only else ""
+        if retain_catalog_access:
+            mode += ", RETAIN_CATALOG_ACCESS true"
         return f"ATTACH '{dsn}' AS guarded (TYPE bigquery, SECRET guard_secret{mode});"
 
     def query_sql(self, query="SELECT 42 AS answer", rest=True, attached=True, extra=""):
