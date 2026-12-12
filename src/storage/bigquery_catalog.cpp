@@ -43,7 +43,7 @@ void BigqueryCatalog::ScanSchemas(ClientContext &context, std::function<void(Sch
         lock_guard<mutex> lock(default_dataset_lock);
         if (!default_dataset) {
             auto bq_transaction = dynamic_cast<BigqueryTransaction *>(GetCatalogTransaction(context).transaction.get());
-            auto bq_client = bq_transaction->GetCatalogClient();
+            auto bq_client = bq_transaction->GetBigqueryClient();
 
             BigqueryDatasetRef dataset_ref;
             vector<CreateTableInfo> table_infos_vec;

@@ -39,7 +39,7 @@ TableFunction BigqueryTableEntry::GetScanFunction(ClientContext &context, unique
     auto result = make_uniq<BigqueryScanBindData>();
     result->table_ref =
         BigqueryTableRef(bigquery_catalog.GetProjectID(), schema.name.GetIdentifierName(), name.GetIdentifierName());
-    result->bq_client = bigquery_transaction->GetCatalogClient();
+    result->bq_client = bigquery_transaction->GetBigqueryClient();
     result->bq_catalog = &bigquery_catalog;
     result->bq_table_entry = *this;
     result->bq_config = bigquery_catalog.config;

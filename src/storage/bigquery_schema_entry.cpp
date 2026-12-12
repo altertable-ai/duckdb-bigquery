@@ -77,7 +77,7 @@ optional_ptr<CatalogEntry> BigquerySchemaEntry::CreateView(CatalogTransaction tr
         }
     }
     auto &bq_transaction = BigqueryTransaction::Get(transaction.GetContext(), catalog);
-    auto bqclient = bq_transaction.GetCatalogClient();
+    auto bqclient = bq_transaction.GetBigqueryClient();
     bqclient->ExecuteQuery(info.sql);
     return tables.RefreshTable(transaction.GetContext(), info.GetQualifiedName().Name().GetIdentifierName());
 }

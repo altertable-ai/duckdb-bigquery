@@ -19,7 +19,7 @@ optional_ptr<CatalogEntry> BigqueryTableSet::CreateTable(ClientContext &context,
     BigqueryTransaction::CheckReadWrite(context, catalog, "create tables");
     auto &transaction = BigqueryTransaction::Get(context, catalog);
     auto &bq_catalog = dynamic_cast<BigqueryCatalog &>(catalog);
-    auto bqclient = transaction.GetCatalogClient();
+    auto bqclient = transaction.GetBigqueryClient();
     auto &create_table_info = info.Base();
 
     BigqueryTableRef table_ref;
@@ -43,7 +43,7 @@ unique_ptr<BigqueryTableInfo> BigqueryTableSet::GetTableInfo(ClientContext &cont
                                                              const string &table_name) {
     auto &catalog = schema.ParentCatalog();
     auto &transaction = BigqueryTransaction::Get(context, catalog);
-    auto bqclient = transaction.GetCatalogClient();
+    auto bqclient = transaction.GetBigqueryClient();
 
     auto project_id = dynamic_cast<BigqueryCatalog &>(catalog).GetProjectID();
     auto dataset_id = schema.name.GetIdentifierName();
@@ -57,7 +57,7 @@ void BigqueryTableSet::AlterTable(ClientContext &context, AlterTableInfo &info) 
     BigqueryTransaction::CheckReadWrite(context, catalog, "alter tables");
     auto &transaction = BigqueryTransaction::Get(context, catalog);
     auto &bq_catalog = dynamic_cast<BigqueryCatalog &>(catalog);
-    auto bqclient = transaction.GetCatalogClient();
+    auto bqclient = transaction.GetBigqueryClient();
 
     auto query = BigquerySQL::AlterTableInfoToSQL(bq_catalog.GetProjectID(), info);
     bqclient->ExecuteQuery(query);
@@ -65,7 +65,7 @@ void BigqueryTableSet::AlterTable(ClientContext &context, AlterTableInfo &info) 
 }
 
 void BigqueryTableSet::LoadEntries(ClientContext &, BigqueryTransaction &transaction) {
-    auto bqclient = transaction.GetCatalogClient();
+    auto bqclient = transaction.GetBigqueryClient();
 
     if (BigquerySettings::ExperimentalFetchCatalogFromInformationSchema()) {
         auto &prefetched_table_infos = schema.GetTableInfos();
@@ -103,7 +103,7 @@ void BigqueryTableSet::LoadEntries(ClientContext &, BigqueryTransaction &transac
 optional_ptr<CatalogEntry> BigqueryTableSet::ReloadEntry(ClientContext &,
                                                          BigqueryTransaction &transaction,
                                                          const string &table_name) {
-    auto bqclient = transaction.GetCatalogClient();
+    auto bqclient = transaction.GetBigqueryClient();
     auto project_id = dynamic_cast<BigqueryCatalog &>(catalog).GetProjectID();
     auto table_info = make_uniq<BigqueryTableInfo>(project_id, schema.name.GetIdentifierName(), table_name);
     if (!bqclient->TryGetTableInfo(schema.name.GetIdentifierName(),

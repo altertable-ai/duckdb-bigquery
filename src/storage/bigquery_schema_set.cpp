@@ -15,7 +15,7 @@ optional_ptr<CatalogEntry> BigquerySchemaSet::CreateSchema(ClientContext &contex
     BigqueryTransaction::CheckReadWrite(context, catalog, "create schemas");
     auto &transaction = BigqueryTransaction::Get(context, catalog);
     auto &bq_catalog = dynamic_cast<BigqueryCatalog &>(catalog);
-    auto bqclient = transaction.GetCatalogClient();
+    auto bqclient = transaction.GetBigqueryClient();
 
     BigqueryDatasetRef dataset_ref;
     dataset_ref.project_id = bq_catalog.config.project_id;
@@ -28,7 +28,7 @@ optional_ptr<CatalogEntry> BigquerySchemaSet::CreateSchema(ClientContext &contex
 }
 
 void BigquerySchemaSet::LoadEntries(ClientContext &, BigqueryTransaction &transaction) {
-    auto bqclient = transaction.GetCatalogClient();
+    auto bqclient = transaction.GetBigqueryClient();
 
     if (BigquerySettings::ExperimentalFetchCatalogFromInformationSchema()) {
         auto &bq_catalog = dynamic_cast<BigqueryCatalog &>(catalog);

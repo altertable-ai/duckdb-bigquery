@@ -35,7 +35,7 @@ SourceResultType BigqueryUpdate::GetDataInternal(ExecutionContext &context,
     }
 
     auto &transaction = BigqueryTransaction::Get(context.client, table.catalog);
-    auto bq_client = transaction.GetCatalogClient();
+    auto bq_client = transaction.GetBigqueryClient();
     gstate.updated_count = bq_client->ExecuteDmlQuery(query, BigqueryDmlStatementType::DML_UPDATE);
     gstate.finished = true;
 

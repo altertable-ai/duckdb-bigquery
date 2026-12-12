@@ -89,16 +89,16 @@ The selected secret is used for operations through that catalog, including
 The name must be non-empty and refer to an existing secret of type `bigquery`.
 Without `SECRET`, automatic scope matching and ADC fallback remain unchanged.
 
-## Managed catalogs in a restricted worker
+## Retain catalog access in a restricted worker
 
-A trusted host can attach a catalog with `MANAGED_CATALOG true` and an explicit
-`SECRET` before it disables external access. The catalog retains its configured
-access mode for schema discovery and table operations after the worker sets
+A trusted host can attach a catalog with `RETAIN_CATALOG_ACCESS true` and an
+explicit `SECRET` before it disables external access. The catalog retains its
+configured access mode for schema discovery and table operations after the worker sets
 `enable_external_access=false`. Use `READ_ONLY` to prevent writes.
 
 The option defaults to false. Disabling external access still blocks new
 attachments, ordinary catalogs, and direct BigQuery functions such as
-`bigquery_query`, even when the caller supplies a managed catalog name.
+`bigquery_query`, even when the caller names a catalog that retains access.
 
 ## Attach Public or Cross-Project Data
 

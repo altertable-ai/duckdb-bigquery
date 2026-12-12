@@ -95,7 +95,7 @@ unique_ptr<GlobalSinkState> BigqueryInsert::GetGlobalSinkState(ClientContext &co
     }
 
     auto &transaction = BigqueryTransaction::Get(context, insert_table->catalog);
-    auto bq_client = transaction.GetCatalogClient();
+    auto bq_client = transaction.GetBigqueryClient();
     auto result = make_uniq<BigqueryInsertGlobalState>(context);
     result->table = insert_table;
     if (!table) {
