@@ -83,7 +83,7 @@ struct BigQueryLoadOptions {
 
 class BigqueryClient {
 public:
-    explicit BigqueryClient(ClientContext &context, const BigqueryConfig &config);
+    explicit BigqueryClient(ClientContext &context, const BigqueryConfig &config, bool retain_catalog_access = false);
     ~BigqueryClient(){};
 
 public:
@@ -298,6 +298,7 @@ private:
 
 private:
     BigqueryConfig config;
+    const bool retain_catalog_access;
     bool uses_custom_ca_bundle_path = false;
     bool authentication_checked = false;
     optional_ptr<ClientContext> context;

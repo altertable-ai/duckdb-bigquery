@@ -24,7 +24,9 @@ public:
     BigqueryTransaction(BigqueryCatalog &bigquery_catalog, TransactionManager &manager, ClientContext &context);
     ~BigqueryTransaction() override;
 
+    // Only storage operations may inherit RETAIN_CATALOG_ACCESS. Table functions use GetFunctionClient.
     shared_ptr<duckdb::bigquery::BigqueryClient> GetBigqueryClient();
+    shared_ptr<duckdb::bigquery::BigqueryClient> GetFunctionClient(ClientContext &context);
     static BigqueryTransaction &Get(ClientContext &context, Catalog &catalog);
     optional_ptr<CatalogEntry> ReferenceEntry(shared_ptr<CatalogEntry> &entry);
 

@@ -63,7 +63,7 @@ static unique_ptr<FunctionData> BigqueryQueryBind(ClientContext &context,
             auto &transaction = BigqueryTransaction::Get(context, bigquery_catalog);
 
             result->config = bigquery_catalog.config;
-            result->bq_client = transaction.GetBigqueryClient();
+            result->bq_client = transaction.GetFunctionClient(context);
         } else {
             auto bq_config = BigqueryConfig(dbname_or_project_id)
                                  .SetBillingProjectId(params.billing_project)
@@ -97,7 +97,7 @@ static unique_ptr<FunctionData> BigqueryQueryBind(ClientContext &context,
             auto &transaction = BigqueryTransaction::Get(context, bigquery_catalog);
 
             bind_data->config = bigquery_catalog.config;
-            bind_data->bq_client = transaction.GetBigqueryClient();
+            bind_data->bq_client = transaction.GetFunctionClient(context);
             require_read_only = transaction.GetAccessMode() == AccessMode::READ_ONLY;
         } else {
             auto bq_config = BigqueryConfig(dbname_or_project_id)
@@ -151,7 +151,7 @@ static unique_ptr<FunctionData> BigqueryQueryBind(ClientContext &context,
         auto &transaction = BigqueryTransaction::Get(context, bigquery_catalog);
 
         bind_data->bq_config = bigquery_catalog.config;
-        bind_data->bq_client = transaction.GetBigqueryClient();
+        bind_data->bq_client = transaction.GetFunctionClient(context);
         require_read_only = transaction.GetAccessMode() == AccessMode::READ_ONLY;
     } else {
         auto bq_config = BigqueryConfig(dbname_or_project_id)
