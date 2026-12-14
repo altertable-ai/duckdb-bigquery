@@ -243,7 +243,7 @@ static unique_ptr<FunctionData> BigQueryListJobsBind(ClientContext &context,
         auto &bigquery_catalog = catalog.Cast<BigqueryCatalog>();
         auto &transaction = BigqueryTransaction::Get(context, bigquery_catalog);
 
-        bind_data = make_uniq<ListJobsBindData>(transaction.GetBigqueryClient(), params);
+        bind_data = make_uniq<ListJobsBindData>(transaction.GetFunctionClient(context), params);
     } else {
         // Use the provided project_id of the gcp project
         auto bq_config = BigqueryConfig(dbname_or_project_id).SetApiEndpoint(api_endpoint);

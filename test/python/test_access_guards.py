@@ -99,6 +99,28 @@ class ExternalAccessTests(unittest.TestCase):
                 )
                 self.assert_denied(result, service)
 
+    def test_retained_catalog_access_allows_discovery_and_scan_after_lockdown(self):
+        with LocalBigQuery() as service:
+            result = service.run_sql(
+                service.attach_sql(read_only=True, retain_catalog_access=True)
+                + "SET enable_external_access=false; SET lock_configuration=true;"
+                + "SELECT schema_name FROM information_schema.schemata WHERE catalog_name = 'guarded';"
+                + f"SELECT * FROM guarded.{DATASET}.target;"
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(DATASET, result.stdout)
+            self.assertIn("42", result.stdout)
+            self.assertIn("ReadRows", [name for name, _ in service.grpc_requests])
+
+    def test_retain_catalog_access_requires_explicit_secret(self):
+        with LocalBigQuery() as service:
+            result = service.run_sql(
+                service.attach_sql(retain_catalog_access=True).replace("SECRET guard_secret, ", "")
+            )
+            self.assertNotEqual(result.returncode, 0, result.stdout)
+            self.assertIn("requires an explicit BigQuery SECRET", result.stderr)
+            self.assertEqual(service.requests, [])
+
     def test_existing_attachment_sends_no_requests(self):
         operations = {
             "query_rest": lambda s: s.query_sql(),
@@ -121,13 +143,21 @@ class ExternalAccessTests(unittest.TestCase):
             ),
             "catalog_scan": lambda s: f"SELECT * FROM guarded.{DATASET}.target;",
             "attach": lambda s: s.attach_sql().replace("AS guarded", "AS another"),
+            "attach_with_retained_access": lambda s: s.attach_sql(retain_catalog_access=True).replace(
+                "AS guarded", "AS another"
+            ),
         }
         for name, operation in operations.items():
-            with self.subTest(operation=name), LocalBigQuery() as service:
-                result = service.run_sql(
-                    service.attach_sql() + "SET enable_external_access=false;\n" + operation(service)
-                )
-                self.assert_denied(result, service)
+            for retain_access in (False, True):
+                if retain_access and name == "catalog_scan":
+                    continue
+                with self.subTest(operation=name, retain_catalog_access=retain_access), LocalBigQuery() as service:
+                    result = service.run_sql(
+                        service.attach_sql(retain_catalog_access=retain_access)
+                        + "SET enable_external_access=false; SET lock_configuration=true;"
+                        + operation(service)
+                    )
+                    self.assert_denied(result, service)
 
     def test_direct_functions_send_no_requests(self):
         operations = {
@@ -169,10 +199,10 @@ class ExternalAccessTests(unittest.TestCase):
             self.assert_denied(result, service)
 
     def test_prepared_query_rechecks_external_access(self):
-        for rest in (True, False):
-            with self.subTest(rest=rest), LocalBigQuery() as service:
+        for rest, retain_access in ((True, False), (False, False), (True, True), (False, True)):
+            with self.subTest(rest=rest, retain_catalog_access=retain_access), LocalBigQuery() as service:
                 result = service.run_sql(
-                    service.attach_sql()
+                    service.attach_sql(retain_catalog_access=retain_access)
                     + "PREPARE guarded_query AS "
                     + service.query_sql(rest=rest)
                     + "SET enable_external_access=false;\nEXECUTE guarded_query;"
